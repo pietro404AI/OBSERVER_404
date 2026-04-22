@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>SISTEMA // OBSERVADOR</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00ff9f;
+    font-family:monospace;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+input{
+    background:black;
+    border:1px solid #00ff9f;
+    color:#00ff9f;
+    padding:10px;
+    margin-top:20px;
+    text-align:center;
+}
+
+.glitch{
+    animation: glitch 0.2s infinite;
+}
+
+@keyframes glitch{
+    0%{transform:translate(1px, -1px);}
+    25%{transform:translate(-1px, 1px);}
+    50%{transform:translate(1px, 1px);}
+    75%{transform:translate(-1px, -1px);}
+    100%{transform:translate(0,0);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>SISTEMA // OBSERVADOR</h1>
+<p>Digite o código</p>
+
+<input id="codeInput" placeholder="..." onkeyup="checkCode()">
+
+<div id="response"></div>
+
+<!-- NODE WALKING -->
+<div id="node-walking" style="display:none;">
+    <p>> HE IS NOT WALKING</p>
+    <p>> MOTION: DISABLED</p>
+    <p>> OBSERVING...</p>
+</div>
+
+<!-- NODE FINAL -->
+<div id="final-node" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:black; justify-content:center; align-items:center; flex-direction:column;">
+
+    <p>/// SYSTEM ALERT ///</p>
+    <p>ANOMALY DETECTED</p>
+
+    <br>
+
+    <p>> ENTITY STATUS: STATIC</p>
+    <p>> WALKING: FALSE</p>
+
+    <br>
+
+    <p style="color:red;">INITIATING TERMINATION...</p>
+
+    <br>
+
+    <p id="countdown"></p>
+
+    <br>
+
+    <p id="finalText" style="display:none;">ENTITY TERMINATED</p>
+
+    <!-- pista escondida -->
+    <p style="opacity:0.02;">it never moved</p>
+
+</div>
+
+<script>
+
+function checkCode(){
+    const input = document.getElementById("codeInput").value.toUpperCase();
+
+    const response = document.getElementById("response");
+
+    // NODE NORMAL
+    if(input === "HELLO"){
+        response.innerHTML = "> ACCESS GRANTED";
+    }
+
+    // NODE WALKING
+    if(
+        input === "HE IS NOT WALKING" ||
+        input === "HE_IS_NOT_WALKING" ||
+        input === "WALKING=FALSE"
+    ){
+        document.getElementById("node-walking").style.display = "block";
+        response.innerHTML = "> NODE UNLOCKED";
+    }
+
+    // FINAL NODE
+    if(input === "TERMINATE"){
+        startFinal();
+    }
+}
+
+function startFinal(){
+    const node = document.getElementById("final-node");
+    node.style.display = "flex";
+
+    let count = 5;
+    const el = document.getElementById("countdown");
+
+    const interval = setInterval(() => {
+        el.innerText = "TERMINATING IN " + count;
+        count--;
+
+        document.body.classList.add("glitch");
+
+        if(count < 0){
+            clearInterval(interval);
+
+            document.getElementById("finalText").style.display = "block";
+
+            setTimeout(() => {
+                document.body.innerHTML = `
+                    <h1 style="color:red; margin-top:40vh;">SIGNAL LOST</h1>
+                `;
+            }, 2000);
+        }
+    }, 1000);
+}
+
+</script>
+
+</body>
+</html>
