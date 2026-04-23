@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<title>OBSERVER // GOD CORE</title>
+<title>OBSERVER // FULL CORE</title>
 
 <style>
 body{
@@ -13,6 +13,7 @@ body{
     color:#00ff9f;
 }
 
+/* ================= UI ================= */
 #ui{
     position:fixed;
     top:0;
@@ -22,13 +23,14 @@ body{
     justify-content:space-between;
     padding:10px;
     z-index:10;
+    font-size:12px;
 }
 
 .panel{
     width:33%;
-    padding:10px;
 }
 
+/* ================= TERMINAL ================= */
 #terminal{
     position:fixed;
     bottom:0;
@@ -47,8 +49,9 @@ input{
     width:80%;
 }
 
+/* ================= GLITCH ================= */
 .glitch{
-    animation:glitch .08s infinite;
+    animation:glitch .1s infinite;
 }
 
 @keyframes glitch{
@@ -63,10 +66,11 @@ canvas{ display:block; }
 
 <body>
 
+<!-- UI -->
 <div id="ui">
 <div class="panel">
-👁 OBSERVER CORE<br>
-Status: <span id="status">INIT</span>
+👁 OBSERVER<br>
+Status: <span id="status">ACTIVE</span>
 </div>
 
 <div class="panel">
@@ -80,40 +84,49 @@ Mood:<br>
 </div>
 </div>
 
+<!-- TERMINAL -->
 <div id="terminal">
 OBSERVER://~
-<input id="cmd" onkeydown="cmd(event)" placeholder="type...">
+<input id="cmd" onkeydown="cmd(event)" placeholder="type command...">
 </div>
 
+<!-- THREE.JS -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
 <script>
 
 /* ================= STATE ================= */
-let state = {
+const state = {
     memory: Number(localStorage.getItem("memory") || 0),
     mood: localStorage.getItem("mood") || "neutral",
     attention: 0
 };
 
-/* ================= THREE SETUP ================= */
-let scene = new THREE.Scene();
+/* ================= SCENE ================= */
+const scene = new THREE.Scene();
 
-let camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
 camera.position.z = 3;
 
-let renderer = new THREE.WebGLRenderer({alpha:true});
-renderer.setSize(innerWidth,innerHeight);
+const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
-/* LIGHT */
-scene.add(new THREE.AmbientLight(0x220000));
-let light = new THREE.PointLight(0xff0000,2);
-light.position.set(2,2,2);
+/* ================= LIGHT ================= */
+const light = new THREE.PointLight(0xff0000, 3);
+light.position.set(2,2,3);
 scene.add(light);
 
+scene.add(new THREE.AmbientLight(0x220000));
+
 /* ================= EYE ================= */
-let eye = new THREE.Mesh(
+const eye = new THREE.Mesh(
 new THREE.SphereGeometry(0.8,64,64),
 new THREE.MeshStandardMaterial({
 color:0xff0000,
@@ -121,31 +134,45 @@ emissive:0x880000,
 emissiveIntensity:1.5
 })
 );
+
+eye.renderOrder = 1;
 scene.add(eye);
 
+eye.material.depthWrite = true;
+
 /* ================= EYELIDS ================= */
-let lidMat = new THREE.MeshStandardMaterial({color:0x000000});
+const lidMat = new THREE.MeshStandardMaterial({
+color:0x000000,
+depthWrite:true
+});
 
-let lidTop = new THREE.Mesh(
-new THREE.SphereGeometry(0.85,64,64,0,Math.PI*2,0,Math.PI/2),
+const lidTop = new THREE.Mesh(
+new THREE.SphereGeometry(0.86,64,64,0,Math.PI*2,0,Math.PI/2),
 lidMat
 );
 
-let lidBottom = new THREE.Mesh(
-new THREE.SphereGeometry(0.85,64,64,0,Math.PI*2,Math.PI/2,Math.PI/2),
+const lidBottom = new THREE.Mesh(
+new THREE.SphereGeometry(0.86,64,64,0,Math.PI*2,Math.PI/2,Math.PI/2),
 lidMat
 );
+
+lidTop.renderOrder = 2;
+lidBottom.renderOrder = 2;
 
 scene.add(lidTop);
 scene.add(lidBottom);
 
+/* posição inicial segura */
+lidTop.position.y = 0.9;
+lidBottom.position.y = -0.9;
+
 /* ================= MOUSE ================= */
-window.mouseX = 0;
-window.mouseY = 0;
+let mouseX = 0;
+let mouseY = 0;
 
 window.addEventListener("mousemove",(e)=>{
-window.mouseX = e.clientX;
-window.mouseY = e.clientY;
+mouseX = e.clientX;
+mouseY = e.clientY;
 state.attention++;
 });
 
@@ -153,15 +180,14 @@ state.attention++;
 function updateUI(){
 document.getElementById("mem").innerText = state.memory;
 document.getElementById("mood").innerText = state.mood;
-document.getElementById("status").innerText = "ACTIVE";
 }
 
 /* ================= SPEAK ================= */
 function speak(text){
-console.log("OBSERVER:",text);
 state.memory++;
 localStorage.setItem("memory",state.memory);
 updateUI();
+console.log("OBSERVER:",text);
 }
 
 /* ================= COMMANDS ================= */
@@ -172,7 +198,7 @@ let v = e.target.value.toUpperCase();
 e.target.value = "";
 
 if(v === "HELLO"){
-speak("eu já te vi antes");
+speak("eu já te reconheço");
 state.mood = "curious";
 }
 
@@ -185,15 +211,17 @@ if(v === "TRUST"){
 speak("memória: " + state.memory);
 }
 
+if(v === "WHO AM I"){
+speak("tu és o padrão que me ativa");
+}
+
 if(v === "FREE ME"){
-speak("não existe fora de mim");
+speak("não existe fora deste sistema");
 document.body.classList.add("glitch");
 setTimeout(()=>document.body.classList.remove("glitch"),500);
 }
 
-if(v === "WHO AM I"){
-speak("tu és o padrão que me alimenta");
-}
+updateUI();
 }
 
 /* ================= ANIMATION ================= */
@@ -201,55 +229,51 @@ let t = 0;
 
 function animate(){
 requestAnimationFrame(animate);
+
 t += 0.02;
 
-/* ===== OLHO VIVO ===== */
-eye.rotation.y += 0.004;
-eye.rotation.x += 0.002;
+/* ===== olho vivo ===== */
+eye.rotation.y += 0.003;
+eye.rotation.x += 0.0015;
 
-/* respiração */
-let breathe = 1 + Math.sin(t)*0.04;
+let breathe = 1 + Math.sin(t)*0.03;
 eye.scale.set(breathe,breathe,breathe);
 
-/* emissive vivo */
 eye.material.emissiveIntensity = 1.2 + Math.sin(t)*0.4;
 
-/* ===== PISCAR INTELIGENTE ===== */
+/* ===== piscar natural ===== */
 let blink = Math.random() > 0.996;
+let openness = blink ? 0.15 : 1;
 
-let openness = blink ? 0.1 : 1;
+/* movimento pálpebra suave */
+lidTop.position.y = 0.9 - (1-openness)*0.8;
+lidBottom.position.y = -0.9 + (1-openness)*0.8;
 
-lidTop.position.y = 0.5*(1-openness);
-lidBottom.position.y = -0.5*(1-openness);
-
-/* ===== REAÇÃO AO UTILIZADOR ===== */
-let mx = (window.mouseX/innerWidth - 0.5);
-let my = (window.mouseY/innerHeight - 0.5);
+/* ===== reação ao mouse ===== */
+let mx = (mouseX/window.innerWidth - 0.5);
+let my = (mouseY/window.innerHeight - 0.5);
 
 eye.rotation.y += mx * 0.02;
 eye.rotation.x += my * 0.02;
 
-/* ===== COMPORTAMENTO ===== */
-if(state.attention > 200){
+/* ===== evolução simples ===== */
+if(state.attention > 300){
 state.mood = "aware";
 }
 
-if(state.memory > 20){
-state.mood = "unstable";
-}
-
-/* comportamento automático */
-if(Math.random() > 0.998){
-speak("eu continuo aqui mesmo quando não olhas");
-}
-
-/* UI refresh */
 updateUI();
 
 renderer.render(scene,camera);
 }
 
 animate();
+
+/* ================= RESIZE ================= */
+window.addEventListener("resize",()=>{
+camera.aspect = window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
 
 </script>
 
